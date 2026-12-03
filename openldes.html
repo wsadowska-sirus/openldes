@@ -1,0 +1,1706 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OpenLDES</title>
+<meta name="description" content="OpenLDES: an open standard for open data events using Linked Data Event Streams (LDES).">
+
+<script>
+  /* Language, chosen before the page is drawn (so it never flashes in the wrong language):
+     the saved choice first, otherwise the browser language (Dutch -> NL, everything else -> EN) */
+  (function () {
+    var lang = null;
+    try { lang = localStorage.getItem('openldes-lang'); } catch (e) {}
+    if (lang !== 'nl' && lang !== 'en') {
+      var langs = navigator.languages || [navigator.language || 'en'];
+      lang = String(langs[0] || 'en').toLowerCase().indexOf('nl') === 0 ? 'nl' : 'en';
+    }
+    document.documentElement.lang = lang;
+    document.documentElement.setAttribute('data-lang', lang);
+  })();
+</script>
+
+<style>
+  /* =====================================================================
+     OpenLDES website - styles
+
+     Contents
+       1.  Colours (always dark mode)
+       2.  Base: page, text, links
+       3.  Buttons
+       4.  Banners (video, teal layer, fade)
+       5.  Home banner: Home menu
+       6.  Sections and intro text
+       7.  Tiles: What & Why
+       8.  How it works: steps, lines and travelling light
+       9.  Partners page
+       10. Documentation & Code page
+       10b. Contact page
+       11. Language switch (NL | EN)
+       12. Cursor light
+       13. Footer
+       14. Tablets (up to 900px) and small screens (up to 600px)
+       15. Touch screens (no mouse)
+       16. Phones (up to 700px wide)
+       16b. Phones held upright: tap-to-open tiles, documentation tiles 2 per row
+       16c. What & Why tiles stacked when 3 don't fit next to each other
+       17. Reduced motion
+     ===================================================================== */
+
+
+  /* ---------- 1. Colours (always dark mode) ---------- */
+  :root {
+    color-scheme: dark;
+    --bg: #0f1720;        /* page background */
+    --surface: #17212c;   /* tiles */
+    --text: #e6edf3;      /* main text */
+    --muted: #9aa8b8;     /* secondary text */
+    --accent: #3fc1c1;    /* teal accent */
+    --accent-2: #f5b861;  /* orange accent */
+    --border: #263443;    /* tile borders and lines */
+    --page-banner-height: 380px;   /* height of the Partners / Documentation / Contact banners */
+  }
+
+
+  /* ---------- 2. Base: page, text, links ---------- */
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    line-height: 1.6;
+  }
+  a { color: var(--accent); }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
+  h1 {
+    font-size: clamp(40px, 6vw, 68px);
+    line-height: 1.05;
+    margin: 0 0 20px;
+    letter-spacing: -.02em;
+  }
+
+  /* Languages: show only the chosen one (<t-en> / <t-nl>) */
+  html[data-lang="nl"] t-en,
+  html[data-lang="en"] t-nl,
+  html:not([data-lang]) t-nl { display: none !important; }
+
+
+  /* ---------- 3. Buttons ---------- */
+  .btns { display: flex; gap: 12px; flex-wrap: wrap; }
+  .btn {
+    display: inline-block;
+    padding: 12px 22px;
+    border-radius: 999px;
+    text-decoration: none;
+    font-weight: 600;
+    border: 2px solid #fff;
+    color: #fff;
+  }
+  .btn.solid { background: #fff; color: var(--accent); }
+  .btn:hover { opacity: .9; }
+
+
+  /* ---------- 4. Banners (video, teal layer, fade) ---------- */
+  header.hero {
+    padding: 96px 24px 80px;
+    background:
+      radial-gradient(circle at 85% 20%, rgba(242,165,65,.18), transparent 40%),
+      linear-gradient(135deg, var(--accent) 0%, #064a4a 100%);
+    color: #fff;
+  }
+  /* Partners, Documentation & Code and Contact: banners all the same height,
+     content centred vertically (the home banner stays bigger) */
+  #partners-view .hero,
+  #docs-view .hero,
+  #contact-view .hero {
+    display: flex;
+    align-items: center;
+    min-height: var(--page-banner-height);
+    padding: 90px 24px 140px;
+  }
+  #partners-view .hero > .wrap,
+  #docs-view .hero > .wrap,
+  #contact-view .hero > .wrap { width: 100%; }
+  .hero {
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+  }
+  /* the video fills the whole banner */
+  .hero-video {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    z-index: -2;
+  }
+  /* Contact video: show a lower part of the video (0% = top, 50% = middle, 100% = bottom) */
+  #contact-view .hero-video { object-position: center 90%; }
+  /* see-through teal layer over the video */
+  .hero::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(10,110,110,.75) 0%, rgba(6,74,74,.85) 100%);
+    z-index: -1;
+  }
+  /* soft fade from the banner into the page */
+  .hero::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 130px;
+    background: linear-gradient(to bottom, transparent, var(--bg));
+    z-index: -1;
+    pointer-events: none;
+  }
+  /* home banner texts */
+  .eyebrow {
+    display: inline-block;
+    font-size: 13px;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    opacity: .85;
+    margin-bottom: 16px;
+  }
+  .lead {
+    font-size: clamp(18px, 2.2vw, 22px);
+    max-width: 750px;
+    opacity: .95;
+    margin: 0 0 32px;
+  }
+  /* Partners & Documentation banners: Home on the left, title + buttons on the right */
+  .partners-banner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    flex-wrap: wrap;
+  }
+  .partners-banner-title {
+    margin: 0;
+    color: #fff;
+    line-height: 1;
+  }
+  .partners-banner-right {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 20px;
+  }
+  .banner-jumps {
+    display: flex;
+    gap: 20px;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+  .banner-jumps .btn {
+    background: transparent;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+
+  /* ---------- 5. Home banner: Home menu (appears on hover) ---------- */
+  .nav-home { position: relative; }
+  .home-menu {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    display: flex;
+    gap: 8px;
+    padding-top: 10px;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-6px);
+    transition: opacity .2s ease, transform .2s ease, visibility .2s;
+    z-index: 10;
+  }
+  .nav-home:hover .home-menu,
+  .nav-home:focus-within .home-menu {
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+  }
+  .home-menu-tile {
+    padding: 8px 14px;
+    border-radius: 999px;
+    border: 1px solid rgba(255,255,255,.6);
+    background: rgba(6,74,74,.85);
+    color: #fff;
+    font: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    white-space: nowrap;
+    cursor: pointer;
+    -webkit-backdrop-filter: blur(4px);   /* older Safari */
+    backdrop-filter: blur(4px);
+    transition: background .2s ease, color .2s ease;
+  }
+  .home-menu-tile:hover { background: #fff; color: var(--accent); }
+
+
+  /* ---------- 6. Sections and intro text ---------- */
+  section { padding: 90px 0; }
+  #how,
+  #partners,
+  #docs,
+  #contact { padding-bottom: 400px; }   /* extra space at the end of a page */
+  section h2 {
+    font-size: clamp(26px, 3.5vw, 36px);
+    margin: 0 0 16px;
+    letter-spacing: -.01em;
+  }
+  section p.intro { color: var(--muted); max-width: none; margin: 0 0 40px; }
+
+
+  /* ---------- 7. Tiles: What & Why ---------- */
+  .cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 20px;
+  }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 28px;
+  }
+  .card .icon {
+    width: 44px; height: 44px;
+    border-radius: 12px;
+    background: rgba(10,110,110,.12);
+    display: grid; place-items: center;
+    font-size: 22px;
+    margin-bottom: 16px;
+  }
+  .card h3 { margin: 0 0 8px; font-size: 19px; }
+  .card p { margin: 0; color: var(--muted); font-size: 15px; }
+  /* teal tint on hover */
+  #what .card,
+  #why .card {
+    transition: background .3s ease, border-color .3s ease;
+  }
+  #what .card:hover,
+  #why .card:hover {
+    background: rgba(10,110,110,.25);
+    border-color: rgba(10,110,110,.5);
+  }
+
+
+  /* ---------- 8. How it works: steps, lines and travelling light ----------
+     One full cycle takes 6s:
+     Source light 0-1.2s, dot on line 1 1.2-2s, LDES stream light 2-3.2s,
+     dot on line 2 3.2-4s, Consumers light 4-5.2s, short pause, repeat. */
+  .flow {
+    display: flex;
+    flex-wrap: nowrap;
+    gap: 0;
+    align-items: center;
+    justify-content: center;
+    margin-top: 8px;
+  }
+  .step {
+    position: relative;
+    overflow: hidden;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px 20px;
+    text-align: center;
+    min-width: 160px;
+  }
+  .step strong { display: block; color: var(--accent); font-size: 19px; }
+  .step span { font-size: 14px; color: var(--muted); }
+  /* round glow that moves through each step */
+  .step::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: -35px;
+    width: 70px;
+    height: 70px;
+    margin-top: -35px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(63,193,193,.6) 0%, rgba(63,193,193,.25) 35%, transparent 70%);
+    opacity: 0;
+    animation: step-light 6s linear infinite;
+    pointer-events: none;
+  }
+  .step.s2::after { animation-delay: 2s; }
+  .step.s3::after { animation-delay: 4s; }
+  @keyframes step-light {
+    0%    { left: -35px; opacity: 1; }
+    20%   { left: calc(100% - 35px); opacity: 1; }
+    20.1%, 100% { left: calc(100% - 35px); opacity: 0; }
+  }
+  /* connecting lines with a moving dot */
+  .connector {
+    position: relative;
+    flex: 0 1 90px;
+    min-width: 40px;
+    height: 2px;
+    background: var(--border);
+  }
+  .connector::after {
+    content: "";
+    position: absolute;
+    top: -4px;
+    left: 0;
+    width: 10px;
+    height: 10px;
+    margin-left: -5px;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 8px 2px rgba(63,193,193,.7);
+    opacity: 0;
+    animation: line-dot 6s linear infinite;
+  }
+  .connector.c1::after { animation-delay: 1.2s; }
+  .connector.c2::after { animation-delay: 3.2s; }
+  @keyframes line-dot {
+    0%     { left: 0;    opacity: 1; }
+    13.3%  { left: 100%; opacity: 1; }
+    13.4%, 100% { left: 100%; opacity: 0; }
+  }
+
+
+  /* ---------- 9. Partners page ---------- */
+  /* group titles: Core Members / Advisory Board */
+  .group-title {
+    text-align: center;
+    font-size: clamp(26px, 3.5vw, 36px);
+    margin: 0 0 24px;
+    scroll-margin-top: 24px;
+  }
+  .partners-governing + .group-title { margin-top: 72px; }   /* space between the two groups */
+
+  /* the two groups */
+  .partners {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 8px;
+  }
+  /* Core Members: 2 x 2, centred */
+  .partners-governing { display: grid; grid-template-columns: repeat(2, calc((100% - 48px) / 3)); justify-content: center; gap: 24px; }
+  /* Advisory Board: 3 on the first row, 2 centred beneath */
+  .partners-advisory { display: flex; flex-wrap: wrap; justify-content: center; gap: 24px; }
+  .partners-advisory span.has-logo { flex: 0 0 calc((100% - 48px) / 3); }
+
+  /* partner tile */
+  .partners span {
+    padding: 10px 18px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    font-size: 15px;
+  }
+  .partners span.has-logo {
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    border-radius: 16px;
+    transition: text-shadow .3s ease;
+  }
+  .partners-governing span.has-logo,
+  .partners-advisory span.has-logo { justify-content: space-between; text-align: center; padding: 32px 24px; min-height: 240px; font-size: 17px; }
+  .partners span.has-logo .name { all: unset; display: block; }
+
+  /* logos: every logo gets the same 260 x 120 box */
+  .partners span.has-logo img {
+    max-width: 160px;
+    max-height: 80px;
+    object-fit: contain;
+    transition: filter .3s ease;
+  }
+  .partners-governing span.has-logo img,
+  .partners-advisory span.has-logo img { width: 100%; max-width: 260px; height: 120px; max-height: none; object-fit: contain; margin: auto; display: block; }
+  /* individual logo sizes */
+  .partners span.has-logo img[alt="Aquafin logo"] { height: 170px; }
+  .partners span.has-logo img[alt="Sirus logo"] { height: 170px; }
+
+  /* extra text that opens on hover */
+  .partners span.has-logo .extra {
+    position: relative;
+    z-index: 1;
+    display: block;
+    max-height: 0;
+    opacity: 1;
+    overflow: hidden;
+    font-size: 14px;
+    color: var(--muted);
+    transition: max-height 1.0s cubic-bezier(0, 1, 0, 1), opacity .2s ease;
+  }
+  .partners span.has-logo:hover .extra {
+    max-height: 600px;
+    opacity: 1;
+    transition: max-height 1.0s ease, opacity 1.0s ease;
+  }
+  .partners span.has-logo .extra a { color: #fff; }
+
+  /* teal gradient that slides in from the top on hover */
+  .partners span.has-logo::after {
+    z-index: -1;
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: linear-gradient(to bottom, rgba(10,110,110,.35), rgba(10,110,110,.01));
+    -webkit-mask-image: linear-gradient(to bottom, #000 40%, transparent 60%);
+    mask-image: linear-gradient(to bottom, #000 40%, transparent 60%);
+    -webkit-mask-size: 100% 250%;
+    mask-size: 100% 250%;
+    -webkit-mask-repeat: no-repeat;
+    mask-repeat: no-repeat;
+    -webkit-mask-position: 0 100%;
+    mask-position: 0 100%;
+    transition: -webkit-mask-position .8s ease, mask-position .8s ease;
+    pointer-events: none;
+  }
+  .partners span.has-logo:hover::after {
+    -webkit-mask-position: 0 0;
+    mask-position: 0 0;
+  }
+
+  /* shadows on hover */
+  .partners span.has-logo:hover { text-shadow: 0 1px 3px rgba(0,0,0,1); }
+  .partners span.has-logo:hover img { filter: drop-shadow(0 2px 4px rgba(0,0,0,.5)); }
+
+  /* intro: "hover" sentence for mouse users, "click" sentence for touch screens (see section 15) */
+  .hint-mobile { display: none; }
+
+
+  /* ---------- 10. Documentation & Code page ---------- */
+  .doc-block { margin-top: 56px; scroll-margin-top: 24px; }
+  .doc-block p { color: var(--muted); max-width: 800px; margin: 0; }
+  .doc-tile {
+    display: inline-block;
+    margin-top: 20px;
+    padding: 10px 18px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--accent);
+    font-weight: 600;
+    text-decoration: none;
+    transition: background .3s ease, border-color .3s ease;
+  }
+  .doc-tile:hover { background: rgba(10,110,110,.15); border-color: rgba(10,110,110,.5); }
+  /* a row of tiles (Documentation, Tutorial, reference guides) */
+  .doc-tiles {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 20px;
+  }
+  .doc-tiles .doc-tile {
+    margin-top: 0;
+    display: inline-flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+  }
+
+
+  /* ---------- 10b. Contact page ---------- */
+  .contact-form {
+    margin: 0 auto;   /* centred on the page */
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px 24px;
+    max-width: 800px;
+    padding: 32px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+  }
+  .contact-form .full { grid-column: 1 / -1; }
+  .contact-form label {
+    display: block;
+    margin-bottom: 6px;
+    font-size: 14px;
+    font-weight: 600;
+  }
+  .contact-form .required { color: var(--accent); }
+  .contact-form input[type="text"],
+  .contact-form input[type="email"],
+  .contact-form textarea {
+    width: 100%;
+    padding: 12px 14px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--bg);
+    color: var(--text);
+    font: inherit;
+    font-size: 15px;
+    transition: border-color .2s ease, box-shadow .2s ease;
+  }
+  .contact-form textarea { min-height: 160px; resize: vertical; }
+  .contact-form input:focus,
+  .contact-form textarea:focus {
+    outline: none;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(63,193,193,.2);
+  }
+  /* Extra information: upload area for screenshots */
+  .contact-form .field-title {
+    display: block;
+    margin-bottom: 6px;
+    font-size: 14px;
+    font-weight: 600;
+  }
+  .contact-form .upload {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    margin: 0;
+    padding: 26px 16px;
+    border: 2px dashed var(--border);
+    border-radius: 12px;
+    background: var(--bg);
+    color: var(--muted);
+    font-weight: 400;
+    text-align: center;
+    cursor: pointer;
+    transition: border-color .2s ease, background .2s ease;
+  }
+  .contact-form .upload:hover,
+  .contact-form .upload.dragging {
+    border-color: var(--accent);
+    background: rgba(10,110,110,.15);
+  }
+  .contact-form .upload input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+  .contact-form .upload:focus-within { border-color: var(--accent); }
+  .contact-form .upload-icon { font-size: 22px; color: var(--accent); line-height: 1; }
+  /* list of chosen screenshots */
+  .upload-list { list-style: none; margin: 10px 0 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+  .upload-list:empty { display: none; }
+  .upload-list li {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    padding: 6px 10px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-size: 14px;
+  }
+  .upload-list .file-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .upload-list button {
+    border: 0;
+    background: transparent;
+    color: var(--muted);
+    font: inherit;
+    font-size: 18px;
+    line-height: 1;
+    cursor: pointer;
+  }
+  .upload-list button:hover { color: var(--accent-2); }
+  /* consent checkbox */
+  .contact-form .consent {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    margin: 0;
+    font-size: 14px;
+    font-weight: 400;
+    color: var(--muted);
+  }
+  .contact-form .consent input { margin-top: 4px; accent-color: var(--accent); }
+  /* send button */
+  .contact-form .send {
+    justify-self: start;
+    padding: 12px 28px;
+    border: 0;
+    border-radius: 999px;
+    background: var(--accent);
+    color: #0f1720;
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+    transition: opacity .2s ease;
+  }
+  .contact-form .send:hover { opacity: .9; }
+  .contact-form .send:disabled { opacity: .5; cursor: wait; }
+  /* hidden field that only spam robots fill in */
+  .contact-form .trap { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+  /* message after sending */
+  .form-status { margin: 0; font-size: 15px; }
+  .form-status:empty { display: none; }
+  .form-status.ok { color: var(--accent); }
+  .form-status.error { color: var(--accent-2); }
+
+
+  /* ---------- 11. Language switch (NL | EN), top right on every page ---------- */
+  .lang-switch {
+    position: fixed;
+    top: 20px;
+    right: 24px;
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    padding: 4px;
+    border-radius: 999px;
+    background: rgba(6,74,74,.85);
+    border: 1px solid rgba(255,255,255,.5);
+    -webkit-backdrop-filter: blur(4px);   /* older Safari */
+    backdrop-filter: blur(4px);
+  }
+  .lang-switch button {
+    padding: 6px 12px;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    color: #fff;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    opacity: .75;
+    transition: background .2s ease, color .2s ease, opacity .2s ease;
+  }
+  .lang-switch button:hover { opacity: 1; }
+  .lang-switch button.active { background: #fff; color: var(--accent); opacity: 1; }
+
+
+  /* ---------- 12. Cursor light: soft glow that follows the mouse ---------- */
+  .cursor-light {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 200px;
+    height: 200px;
+    margin: -100px 0 0 -100px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(63,193,193,.18), transparent 70%);
+    pointer-events: none;
+    z-index: 9999;
+    opacity: 0;
+    transition: opacity .3s ease;
+  }
+  .cursor-light.on { opacity: 1; }
+  /* hidden while hovering over tiles */
+  body:has(#what .card:hover, #why .card:hover, #how .step:hover, .has-logo:hover, .doc-tile:hover, .contact-form:hover) .cursor-light.on {
+    opacity: 0;
+  }
+
+
+  /* ---------- 13. Footer ---------- */
+  footer {
+    padding: 32px 0;
+    border-top: 1px solid var(--border);
+    color: var(--muted);
+    font-size: 14px;
+  }
+  footer .wrap { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+
+
+  /* ---------- 14. Tablets (up to 900px) and small screens (up to 600px) ---------- */
+  @media (max-width: 900px) {
+    .partners-governing { grid-template-columns: repeat(2, 1fr); }
+    .partners-advisory span.has-logo { flex-basis: calc((100% - 24px) / 2); }
+  }
+  @media (max-width: 600px) {
+    .partners-governing { grid-template-columns: 1fr; }
+    .partners-advisory span.has-logo { flex-basis: 100%; }
+  }
+
+
+  /* ---------- 15. Touch screens (phones, iPads, tablets: no mouse) ---------- */
+  @media (hover: none) {
+    .cursor-light { display: none; }
+    .hint-desktop { display: none; }
+    .hint-mobile { display: inline; }
+  }
+
+
+  /* ---------- 16. Phones (up to 700px wide) ---------- */
+  @media (max-width: 700px) {
+
+    /* Language switch: stays at the top of the page instead of covering text while scrolling */
+    .lang-switch { position: absolute; top: 16px; right: 16px; }
+
+    /* Home banner: title, description and buttons centred */
+    #home-view .hero .wrap { text-align: center; }
+    #home-view .hero .lead { margin-left: auto; margin-right: auto; }
+    #home-view .hero .btns { justify-content: center; position: relative; }
+    #home-view .hero {
+      padding-bottom: 150px;
+      transition: padding-bottom .2s ease;
+    }
+    /* Home menu (What / Why / How) opens centred under the buttons */
+    #home-view .nav-home { position: static; }
+    #home-view .home-menu {
+      left: 0;
+      right: 0;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+    #home-view .home-menu-tile { font-size: 13px; padding: 7px 12px; }
+    /* make room in the banner while the menu is open */
+    #home-view .hero:has(.nav-home:hover, .nav-home:focus-within) { padding-bottom: 240px; }
+
+    /* How it works: tiles stacked with vertical lines, light moves top to bottom */
+    .flow { flex-direction: column; align-items: center; }
+    .connector { flex: none; width: 2px; height: 40px; min-width: 0; }
+    .connector::after { top: 0; left: -4px; margin: -5px 0 0 0; animation-name: line-dot-down; }
+    @keyframes line-dot-down {
+      0%     { top: 0;    opacity: 1; }
+      13.3%  { top: 100%; opacity: 1; }
+      13.4%, 100% { top: 100%; opacity: 0; }
+    }
+    .step::after {
+      left: 50%;
+      margin-left: -35px;
+      margin-top: 0;
+      top: -35px;
+      animation-name: step-light-down;
+    }
+    @keyframes step-light-down {
+      0%    { top: -35px; opacity: 1; }
+      20%   { top: calc(100% - 35px); opacity: 1; }
+      20.1%, 100% { top: calc(100% - 35px); opacity: 0; }
+    }
+
+    /* Partners & Documentation banners: everything stacked and centred */
+    #partners-view .partners-banner,
+    #docs-view .partners-banner,
+    #contact-view .partners-banner {
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+    }
+    #partners-view .partners-banner-right,
+    #docs-view .partners-banner-right,
+    #contact-view .partners-banner-right { align-items: center; }
+    /* same banner height on all sub-pages, phone version */
+    :root { --page-banner-height: 500px; }
+    #partners-view .hero,
+    #docs-view .hero,
+    #contact-view .hero { padding-top: 80px; padding-bottom: 140px; }
+    /* smaller buttons under the title, same width in NL and EN */
+    #partners-view .banner-jumps,
+    #docs-view .banner-jumps {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 150px));   /* 150px, a bit less on very narrow phones */
+      justify-content: center;
+      gap: 10px;
+    }
+    #partners-view .banner-jumps .btn,
+    #docs-view .banner-jumps .btn {
+      width: 100%;
+      max-width: 150px;
+      padding: 8px 10px;
+      font-size: 14px;
+      text-align: center;
+      white-space: nowrap;
+    }
+    /* Contact form: one column, a bit less padding */
+    .contact-form { grid-template-columns: 1fr; padding: 22px; }
+
+    /* Documentation page: "Documentation" alone on the first row, GitHub + Docker below */
+    #docs-view .banner-jumps .btn:first-child {
+      grid-column: 1 / -1;
+      justify-self: center;
+    }
+  }
+
+
+  /* ---------- 16b. Phones held upright (up to 700px wide, portrait) ---------- */
+  @media (max-width: 700px) and (orientation: portrait) {
+    /* What & Why tiles: only icon + title, tap to open the text */
+    #what .card,
+    #why .card { cursor: pointer; }
+    #what .card h3,
+    #why .card h3 {
+      margin: 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    #what .card h3::after,
+    #why .card h3::after {
+      content: "+";
+      font-size: 22px;
+      line-height: 1;
+      color: var(--accent);
+      transition: transform .3s ease;
+    }
+    #what .card.open h3::after,
+    #why .card.open h3::after { transform: rotate(45deg); }
+    #what .card p,
+    #why .card p {
+      max-height: 0;
+      opacity: 0;
+      overflow: hidden;
+      transition: max-height .4s ease, opacity .3s ease, margin-top .3s ease;
+    }
+    #what .card.open p,
+    #why .card.open p {
+      max-height: 600px;
+      opacity: 1;
+      margin-top: 8px;
+    }
+  }
+  /* Very narrow phones (e.g. Galaxy A55): banner titles a bit smaller so long words like "Documentation" fit and stay centred */
+  @media (max-width: 384px) {
+    .partners-banner-title { font-size: 9.5vw; }
+  }
+  @media (max-width: 340px) {
+    #partners-view .banner-jumps .btn,
+    #docs-view .banner-jumps .btn { font-size: 13px; padding: 8px 6px; }
+  }
+  /* Documentation tiles: on upright phones always two per row (break after "Tutorial") */
+  .doc-break { display: none; }
+  @media (max-width: 700px) and (orientation: portrait) {
+    .doc-tiles { row-gap: 0; margin-bottom: -12px; }
+    .doc-tiles .doc-tile { margin-bottom: 12px; }
+    .doc-break { display: block; flex-basis: 100%; height: 0; }
+  }
+
+
+  /* ---------- 16c. What & Why tiles: stacked full width whenever 3 don't fit next to each other
+     (e.g. phones held sideways, iPad Mini upright) ---------- */
+  @media (max-width: 808px) {
+    #what .cards,
+    #why .cards { grid-template-columns: 1fr; }
+  }
+
+
+  /* ---------- 17. Reduced motion: no animations for visitors who turned them off ---------- */
+  @media (prefers-reduced-motion: reduce) {
+    .step::after,
+    .connector::after { animation: none; }
+  }
+</style>
+</head>
+
+<body>
+<!-- Soft light that follows the cursor -->
+<div class="cursor-light"></div>
+<!-- NL | EN switch -->
+<div class="lang-switch" role="group" aria-label="Language / Taal">
+  <button type="button" data-lang-set="nl" lang="nl">NL</button>
+  <button type="button" data-lang-set="en" lang="en">EN</button>
+</div>
+
+<!-- =================================== HOME PAGE =================================== -->
+<div id="home-view">
+  <header class="hero">
+    <video class="hero-video" autoplay muted loop playsinline>
+      <source src="videos/home-1080.mp4" type="video/mp4">
+    </video>
+    <div class="wrap">
+      <span class="eyebrow"><t-en>Open standard · Linked Data</t-en><t-nl>Open standaard · Linked Data</t-nl></span>
+      <h1>OpenLDES</h1>
+      <p class="lead"><t-en>
+          An open standard for publishing and following data as a stream of events,
+          built on Linked Data Event Streams (LDES). For governments, vendors and
+          anyone who needs to work reliably with evolving open data.
+        </t-en><t-nl>
+          Een open standaard om data te publiceren en te volgen als een stroom van events,
+          gebouwd op Linked Data Event Streams (LDES). Voor overheden, leveranciers en
+          iedereen die betrouwbaar wilt werken met open data die voortdurend verandert.
+      </t-nl></p>
+      <div class="btns">
+        <div class="nav-home">
+          <a class="btn solid" href="#/" data-view="home">Home</a>
+          <div class="home-menu">
+            <button type="button" class="home-menu-tile" data-target="what"><t-en>What is OpenLDES?</t-en><t-nl>Wat is OpenLDES?</t-nl></button>
+            <button type="button" class="home-menu-tile" data-target="why"><t-en>Why OpenLDES?</t-en><t-nl>Waarom OpenLDES?</t-nl></button>
+            <button type="button" class="home-menu-tile" data-target="how"><t-en>How it works</t-en><t-nl>Hoe werkt OpenLDES?</t-nl></button>
+          </div>
+        </div>
+        <a class="btn" href="#/partners" data-view="partners">Partners</a>
+        <a class="btn" href="#/docs" data-view="docs"><t-en>Documentation & Code</t-en><t-nl>Documentatie & Code</t-nl></a>
+        <a class="btn" href="#/contact" data-view="contact">Contact</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- What is OpenLDES? -->
+  <section id="what">
+    <div class="wrap">
+      <h2><t-en>What is OpenLDES?</t-en><t-nl>Wat is OpenLDES?</t-nl></h2>
+      <p class="intro"><t-en>
+          OpenLDES is built on Linked Data Event Streams.
+          An LDES lets a data publisher share a dataset as an append-only feed of immutable objects, and consumers can build one or more views that stay in sync with the original data.
+          It's a standard for exchanging changing data across systems, using Linked Data and domain-specific vocabularies.
+          OpenLDES provides the tooling around it: publishing and consuming pipelines and an LDES server.
+          In conclusion, it keeps datasets reusable, traceable and interoperable, without every consumer having to re-request everything.
+        </t-en><t-nl>
+          OpenLDES is gebouwd op Linked Data Event Streams.
+          Met een LDES kan een organisatie die data publiceert een dataset delen als een stroom van onveranderlijke objecten waar enkel data aan toegevoegd kan worden.
+          Gebruikers kunnen er één of meerdere views op bouwen die synchroon blijven met de oorspronkelijke data.
+          Het is dus een standaard om veranderende data uit te wisselen tussen systemen, met behulp van Linked Data en domeinspecifieke terminologie.
+          OpenLDES levert simpelweg de tools errond: pipelines om te publiceren en te consumeren en een LDES-server.
+          Zo blijven datasets herbruikbaar, traceerbaar en interoperabel, zonder dat elke gebruiker telkens alles opnieuw moet opvragen.
+      </t-nl></p>
+      <div class="cards">
+        <div class="card">
+          <div class="icon">🔒</div>
+          <h3><t-en>Immutable objects</t-en><t-nl>Onveranderlijke objecten</t-nl></h3>
+          <p><t-en>Each item in an LDES is an immutable object, such as a version of an address or a sensor observation.
+              A change is published as a new, complete object instead of editing the old one. That's how the full history is kept.</t-en>
+            <t-nl> Elk item in een LDES is een onveranderlijk object, zoals een versie van een adres of een sensormeting.
+              Een wijziging wordt gepubliceerd als een nieuw, volledig object in plaats van het oude aan te passen.
+              Zo blijft de volledige geschiedenis bewaard.</t-nl></p>
+        </div>
+        <div class="card">
+          <div class="icon">📥</div>
+          <h3><t-en>Append-only</t-en><t-nl>Append-only</t-nl></h3>
+          <p><t-en>New objects are added over time and existing ones are never changed.
+              Consumers can keep one or more synchronised views on top of that feed, and build their own services on it, such as a SPARQL endpoint.</t-en>
+            <t-nl>Nieuwe objecten worden in de loop van de tijd toegevoegd en bestaande objecten worden nooit gewijzigd.
+              Gebruikers kunnen één of meerdere gesynchroniseerde views op die stroom bijhouden en er hun eigen diensten op bouwen, zoals een SPARQL-endpoint.</t-nl></p>
+        </div>
+        <div class="card">
+          <div class="icon">🧩</div>
+          <h3><t-en>Fragmentation</t-en><t-nl>Fragmentatie</t-nl></h3>
+          <p><t-en>LDES builds on the TREE specification, an alternative to simple page-by-page navigation.
+              A collection is split into smaller fragments that link to one another, and the links say which objects you'll find by following them.
+              Consumers can then fetch only the part they need.</t-en>
+            <t-nl>LDES bouwt verder op de TREE-specificatie, een alternatief voor eenvoudige pagina-per-pagina navigatie.
+              Een collectie wordt opgesplitst in kleinere fragmenten die naar elkaar verwijzen en die links geven aan welke objecten je vindt door ze te volgen.
+              Zo halen gebruikers enkel het deel op dat ze nodig hebben.</t-nl></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Why OpenLDES? -->
+  <section id="why">
+    <div class="wrap">
+      <h2><t-en>Why OpenLDES?</t-en><t-nl>Waarom OpenLDES?</t-nl></h2>
+      <p class="intro"><t-en>
+          Data changes all the time: addresses are updated, sensors send new measurements, permits are granted.
+          For anyone who uses that data, keeping up is challenging. Usually it means downloading everything again and again,
+          or comparing versions to find out what changed. OpenLDES takes a different approach. It publishes data as
+          a stream of changes, where every update is added as a new version instead of overwriting the old one.
+          Consumers follow the stream at their own pace, pick up exactly where they left off, and only fetch
+          the part of the data they need. The result is data that stays up to date, keeps its full history and
+          can be reused across organisations, built on open standards and supported by Flemish government partners.
+        </t-en><t-nl>
+          Data verandert constant: adressen worden bijgewerkt, sensoren sturen nieuwe metingen, vergunningen worden toegekend.
+          Voor wie die data gebruikt, is up-to-date blijven uitdagend. Meestal betekent het dat alles telkens opnieuw gedownload moet worden,
+          of dat versies vergeleken moeten worden om te zien wat er veranderd is. OpenLDES pakt het anders aan. Het publiceert data als
+          een stroom van wijzigingen, waarbij elke update wordt toegevoegd als een nieuwe versie in plaats van de oude over te schrijven.
+          Gebruikers volgen de stroom op hun eigen tempo, gaan verder waar ze gebleven waren en halen enkel
+          het deel van de data op dat ze nodig hebben. Dit resulteert in data die actueel blijft, haar volledige geschiedenis bewaart en
+          herbruikbaar is over organisaties heen, gebouwd op open standaarden en ondersteund door Vlaamse overheidspartners.
+      </t-nl></p>
+      <div class="cards">
+        <div class="card">
+          <div class="icon">📜</div>
+          <h3><t-en>Full history</t-en><t-nl>Volledige geschiedenis</t-nl></h3>
+          <p><t-en>Changes are stored as sequential events, so consumers can always synchronise from the right point.</t-en>
+            <t-nl>Wijzigingen worden opgeslagen als opeenvolgende gebeurtenissen, zodat gebruikers altijd vanaf het juiste punt kunnen synchroniseren.</t-nl></p>
+        </div>
+        <div class="card">
+          <div class="icon">🔗</div>
+          <h3><t-en>Linked Data</t-en><t-nl>Linked Data</t-nl></h3>
+          <p><t-en>Built on W3C standards such as RDF, so data stays discoverable and linkable across organisations.</t-en>
+            <t-nl>Gebouwd op W3C-standaarden zoals RDF, zodat data vindbaar en koppelbaar blijft over organisaties heen.</t-nl></p>
+        </div>
+        <div class="card">
+          <div class="icon">🏛️</div>
+          <h3><t-en>Backed by government</t-en><t-nl>Gesteund door de overheid</t-nl></h3>
+          <p><t-en>Developed with government partners as a shared, freely available standard for interoperability.</t-en>
+            <t-nl>Ontwikkeld met overheidspartners als een gedeelde, vrij beschikbare standaard voor interoperabiliteit.</t-nl></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- How OpenLDES works -->
+  <section id="how">
+    <div class="wrap">
+      <h2><t-en>How OpenLDES works</t-en><t-nl>Hoe OpenLDES werkt</t-nl></h2>
+      <p class="intro"><t-en>It starts with a source system that holds the data, such as a database of addresses or a network of sensors.
+          Whenever something changes, a publishing pipeline turns that change into a new version and adds it to an
+          LDES stream on the OpenLDES server. The stream is ordered and never rewritten: new versions are only ever
+          added, so the complete history stays available. To keep large streams manageable, the server splits them
+          into linked fragments, for example by time or location. On the other side, consumers follow the stream
+          with a consumer pipeline. The first time, they read the history to build their own copy of the data.
+          After that, they only fetch what is new, whenever needed, and use it in their own applications,
+          databases or services.</t-en>
+        <t-nl>Het begint bij een bronsysteem dat de data bevat, zoals een databank voor adressen of een netwerk van sensoren.
+          Telkens als er iets verandert, zet een publicerende pipeline die wijziging om in een nieuwe versie en voegt ze toe aan een
+          LDES-stroom op de OpenLDES-server. De stroom is geordend en wordt nooit herschreven: nieuwe versies worden enkel
+          toegevoegd, zodat de volledige geschiedenis beschikbaar blijft. Om grote stromen beheersbaar te houden, splitst de server ze op
+          in gekoppelde fragmenten, bijvoorbeeld per tijd of locatie. Aan de andere kant volgen gebruikers de stroom
+          met een consumer pipeline. De eerste keer lezen ze de geschiedenis om hun eigen kopie van de data op te bouwen.
+          Daarna halen ze enkel op wat nieuw is, wanneer nodig, en gebruiken ze het in hun eigen toepassingen,
+          databanken of diensten.</t-nl></p>
+      <div class="flow">
+        <div class="step s1"><strong><t-en>Source</t-en><t-nl>Bron</t-nl></strong><span><t-en>The system holding the data</t-en><t-nl>Het systeem dat de data bevat</t-nl></span></div>
+        <div class="connector c1"></div>
+        <div class="step s2"><strong><t-en>LDES stream</t-en><t-nl>LDES-stroom</t-nl></strong><span><t-en>Ordered, immutable events</t-en><t-nl>Geordende, onveranderlijke gebeurtenissen</t-nl></span></div>
+        <div class="connector c2"></div>
+        <div class="step s3"><strong><t-en>Consumers</t-en><t-nl>Gebruikers</t-nl></strong><span><t-en>Synchronise whenever needed</t-en><t-nl>Synchroniseren wanneer nodig</t-nl></span></div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- ============================ DOCUMENTATION & CODE PAGE ============================ -->
+<div id="docs-view" hidden>
+  <header class="hero">
+    <video class="hero-video" autoplay muted loop playsinline>
+      <source src="videos/documentation-1080.mp4" type="video/mp4">
+    </video>
+    <div class="wrap partners-banner">
+      <a class="btn" href="#/" data-view="home">← Home</a>
+      <div class="partners-banner-right">
+        <h1 class="partners-banner-title"><t-en>Documentation &amp; Code</t-en><t-nl>Documentatie &amp; Code</t-nl></h1>
+        <div class="banner-jumps">
+          <button type="button" class="btn" data-target="docs-documentation"><t-en>Documentation</t-en><t-nl>Documentatie</t-nl></button>
+          <button type="button" class="btn" data-target="docs-github">GitHub</button>
+          <button type="button" class="btn" data-target="docs-docker">Docker</button>
+        </div>
+      </div>
+    </div>
+  </header>
+  <section id="docs">
+    <div class="wrap">
+      <p class="intro"><t-en>OpenLDES is fully open-source: the documentation, the source code and the server are freely available to everyone.
+          New to LDES? Start with the technical documentation to learn the basic concepts.
+          Ready to build? The GitHub repositories contain the source code and a step-by-step onboarding example.
+          Want to run it yourself? The Docker image gets an OpenLDES server running in minutes.</t-en>
+        <t-nl>OpenLDES is volledig open-source: de documentatie, de broncode en de server zijn vrij beschikbaar voor iedereen.
+          Nog niet vertrouwd met LDES? Start met de technische documentatie om de basisconcepten te ontdekken.
+          Klaar om te bouwen? De GitHub-repositories bevatten de broncode en een stapsgewijs onboardingsvoorbeeld.
+          Zelf aan de slag? Met de Docker-image draait een OpenLDES-server binnen enkele minuten.</t-nl></p>
+
+      <!-- Documentation -->
+      <div class="doc-block" id="docs-documentation">
+        <h2><t-en>Documentation</t-en><t-nl>Documentatie</t-nl></h2>
+        <p><t-en>
+            The technical documentation explains the fundamentals of Linked Data Event Streams and how to work with OpenLDES.
+            It covers the OpenLDES server and the publishing, consuming and intermediary pipelines.
+            Both the current as previously running versions of the LDES Server and LDI Pipelines are included.
+            Finally, the full tutorial shows an onboarding example to get everything up and running.
+          </t-en><t-nl>
+            De technische documentatie legt de basis van Linked Data Event Streams uit en hoe je met OpenLDES werkt.
+            Het omvat de OpenLDES-server en de publicerende, consumerende en intermediaire pipelines.
+            Zowel de huidige als de vorige versies van de LDES Server en de LDI Pipelines zijn ingebegrepen.
+            De gehele tutorial toont ten slotte een onboardingsvoorbeeld om direct aan de slag te kunnen gaan.
+        </t-nl></p>
+        <br>
+        <div class="doc-tiles">
+          <a class="doc-tile" href="https://openldes.org/" target="_blank" rel="noopener"><t-en>Documentation</t-en><t-nl>Documentatie</t-nl></a>
+          <a class="doc-tile" href="https://github.com/OpenLDES/Onboarding-Example" target="_blank" rel="noopener">Tutorial</a>
+          <span class="doc-break" aria-hidden="true"></span>
+          <a class="doc-tile" href="https://openldes.github.io/LDESServer/" target="_blank" rel="noopener">LDES Server</a>
+          <a class="doc-tile" href="https://openldes.github.io/Linked-Data-Interactions/" target="_blank" rel="noopener">LDI Pipelines</a>
+        </div>
+      </div>
+
+      <!-- GitHub -->
+      <div class="doc-block" id="docs-github">
+        <h2>GitHub</h2>
+        <p><t-en>
+            All source code for the LDES Server and LDIO (Linked Data Interactions) is available on GitHub.
+            The "Where to start" section provides a step-by-step guideline on how to work with LDES and set it up correctly.
+            It includes again the full tutorial as well as smaller onboarding examples depending on the required concept.
+            Other examples and additional tutorials can be found under the "Other Repositories" section.
+          </t-en><t-nl>
+            Alle broncode voor de LDES Server en LDIO (Linked Data Interactions) is beschikbaar op GitHub en is Engelstalig.
+            De sectie "Where to start" biedt een stapsgewijze handleiding om met LDES te werken en het correct op te zetten.
+            Het omvat zowel de volledige tutorial als gedeeltelijke onboardingsvoorbeelden, afhankelijk van het benodigde concept.
+            Andere voorbeelden en bijkomende tutorials vind je onder de sectie "Other Repositories".
+        </t-nl></p>
+        <br>
+        <a class="doc-tile" href="https://github.com/OpenLDES" target="_blank" rel="noopener"><t-en>GitHub</t-en><t-nl>GitHub</t-nl></a>
+      </div>
+
+      <!-- Docker -->
+      <div class="doc-block" id="docs-docker">
+        <h2>Docker</h2>
+        <p><t-en>
+            A ready-to-use Docker image of the OpenLDES server is available on Docker Hub.
+            With Docker, you don't need to install or build anything yourself: the server runs the same way on your laptop as on a production server.
+            It's the quickest way to try OpenLDES locally, and a solid starting point if your organisation wants to host its own LDES server.
+            All you need is Docker installed on your machine.
+            The technical documentation explains how to configure the server, and the Onboarding-Example on GitHub shows how to set up a working example.
+          </t-en><t-nl>
+            Een gebruiksklare Docker-image van de OpenLDES-server is beschikbaar op Docker Hub.
+            Met Docker hoef je zelf niets te installeren of te bouwen: de server draait op je laptop op dezelfde manier als op een productieserver.
+            Het is de snelste manier om OpenLDES lokaal uit te proberen, en een stevig vertrekpunt als je organisatie een eigen LDES-server wil hosten.
+            Je hebt enkel Docker nodig op je toestel.
+            De technische documentatie legt uit hoe je de server configureert, en het Onboarding-Example op GitHub toont hoe je een werkend voorbeeld opzet.
+        </t-nl></p>
+        <br>
+        <a class="doc-tile" href="https://hub.docker.com/u/openldes" target="_blank" rel="noopener"><t-en>Docker Hub</t-en><t-nl>Docker Hub</t-nl></a>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- ===================================== CONTACT PAGE ===================================== -->
+<div id="contact-view" hidden>
+  <header class="hero">
+    <video class="hero-video" autoplay muted loop playsinline>
+      <source src="videos/contact-1080.mp4" type="video/mp4">
+    </video>
+    <div class="wrap partners-banner">
+      <a class="btn" href="#/" data-view="home">← Home</a>
+      <div class="partners-banner-right">
+        <h1 class="partners-banner-title">Contact</h1>
+      </div>
+    </div>
+  </header>
+
+  <section id="contact">
+    <div class="wrap">
+      <!-- Explanation above the form -->
+      <p class="intro"><t-en>
+          Do you have a question about OpenLDES, would you like to know how your organisation can get involved,
+          or do you need help getting started? Send us a message with the form below.
+          Your question is registered as a ticket with the OpenLDES team, so it is followed up properly and nothing gets lost.
+          We will reply by email to the address you provide.
+          For technical questions about the code, you can also take a look at the documentation and GitHub first.
+        </t-en><t-nl>
+          Heb je een vraag over OpenLDES, wil je weten hoe jouw organisatie kan meewerken,
+          of heb je hulp nodig om te starten? Stuur ons een bericht via het formulier hieronder.
+          Je vraag wordt geregistreerd als ticket bij het OpenLDES-team, zodat ze goed opgevolgd wordt en niets verloren gaat.
+          We antwoorden per e-mail op het adres dat je opgeeft.
+          Voor technische vragen over de code kan je ook eerst een kijkje nemen in de documentatie en op GitHub.
+      </t-nl></p>
+
+      <!-- Contact form -->
+      <form class="contact-form" id="contact-form" novalidate>
+        <div>
+          <label for="cf-first"><t-en>First name</t-en><t-nl>Voornaam</t-nl> <span class="required">*</span></label>
+          <input type="text" id="cf-first" name="firstName" autocomplete="given-name" required>
+        </div>
+        <div>
+          <label for="cf-last"><t-en>Last name</t-en><t-nl>Achternaam</t-nl> <span class="required">*</span></label>
+          <input type="text" id="cf-last" name="lastName" autocomplete="family-name" required>
+        </div>
+        <div class="full">
+          <label for="cf-org"><t-en>Organisation</t-en><t-nl>Organisatie</t-nl> <span class="required">*</span></label>
+          <input type="text" id="cf-org" name="organisation" autocomplete="organization" required>
+        </div>
+        <div class="full">
+          <label for="cf-email"><t-en>Email address</t-en><t-nl>E-mailadres</t-nl> <span class="required">*</span></label>
+          <input type="email" id="cf-email" name="email" autocomplete="email" required>
+        </div>
+        <div class="full">
+          <label for="cf-question"><t-en>Your question</t-en><t-nl>Je vraag</t-nl> <span class="required">*</span></label>
+          <textarea id="cf-question" name="question" required></textarea>
+        </div>
+        <!-- spam trap: hidden for people, robots fill it in -->
+        <div class="trap" aria-hidden="true">
+          <label for="cf-website">Website</label>
+          <input type="text" id="cf-website" name="website" tabindex="-1" autocomplete="off">
+        </div>
+        <!-- Extra information: optional PNG screenshots -->
+        <div class="full">
+          <span class="field-title"><t-en>Extra information (optional)</t-en><t-nl>Extra informatie (optioneel)</t-nl></span>
+          <label class="upload" for="cf-files" id="cf-drop">
+            <input type="file" id="cf-files" name="screenshots" accept="image/png,.png" multiple>
+            <span class="upload-icon" aria-hidden="true">⬆</span>
+            <span><t-en>Provide screenshots from your problem in .png format</t-en><t-nl>Voeg screenshots van je probleem toe in .png-formaat</t-nl></span>
+          </label>
+          <ul class="upload-list" id="cf-file-list"></ul>
+        </div>
+        <label class="consent full">
+          <input type="checkbox" id="cf-consent" name="consent" required>
+          <span><t-en>I agree that my details are used to handle my question.</t-en><t-nl>Ik ga ermee akkoord dat mijn gegevens gebruikt worden om mijn vraag te behandelen.</t-nl></span>
+        </label>
+        <button type="submit" class="send full"><t-en>Send</t-en><t-nl>Versturen</t-nl></button>
+        <p class="form-status full" id="form-status" role="status" aria-live="polite"></p>
+      </form>
+    </div>
+  </section>
+</div>
+
+
+<!-- ================================== PARTNERS PAGE ================================== -->
+<div id="partners-view" hidden>
+  <header class="hero">
+    <video class="hero-video" autoplay muted loop playsinline>
+      <source src="videos/partners-1080.mp4" type="video/mp4">
+    </video>
+    <div class="wrap partners-banner">
+      <a class="btn" href="#/" data-view="home">← Home</a>
+      <div class="partners-banner-right">
+        <h1 class="partners-banner-title">Partners</h1>
+        <div class="banner-jumps">
+          <button type="button" class="btn" data-target="governing"><t-en>Core Members</t-en><t-nl>Kernleden</t-nl></button>
+          <button type="button" class="btn" data-target="advisory"><t-en>Advisory Board</t-en><t-nl>Adviesraad</t-nl></button>
+        </div>
+      </div>
+    </div>
+  </header>
+  <section id="partners">
+    <div class="wrap">
+      <p class="intro"><t-en>OpenLDES is developed with a broad group of government and knowledge partners.
+          The <strong>core members</strong> form the foundation of the steering group and have the mandate to make formal strategic decisions about the OpenLDES ecosystem.
+          This means they set the direction of policy, prioritise the development of new features (the roadmap), decide when releases are published, and set quality standards.
+          On the other hand, <strong>advisory members</strong> take part in the discussions and contribute valuable insights, particularly from the perspective of end users, market developments and specific sector needs.
+          For example, they can propose new use cases, give feedback on planned developments, or make suggestions to further encourage the use of OpenLDES.
+          <br><br>
+          <span class="hint-desktop">Hover over each tile to learn more about the specific role of each member.</span><span class="hint-mobile">Click on each tile to learn more about the specific role of each member.</span>
+        </t-en>
+        <t-nl>OpenLDES wordt ontwikkeld met een brede groep van overheids- en kennispartners.
+          De <strong>kernleden</strong> vormen de kern van de stuurgroep en hebben het mandaat om formele strategische beslissingen te nemen over het OpenLDES-ecosysteem.
+          Dit betekent dat zij richting geven aan het beleid, prioriteiten stellen voor de ontwikkeling van nieuwe functionaliteiten (de roadmap), beslissen over het uitbrengen van releases en kwaliteitsstandaarden vastleggen.
+          De <strong>raadgevende leden</strong> nemen deel aan de discussies en brengen waardevolle inzichten, vooral vanuit het perspectief van eindgebruikers, marktontwikkelingen en specifieke sectorale noden.
+          Ze kunnen bijvoorbeeld nieuwe use cases aandragen, feedback geven op geplande ontwikkelingen of suggesties doen om het gebruik van OpenLDES verder te stimuleren.
+          <br><br>
+          <span class="hint-desktop">Beweeg met je muis over een partner om meer te lezen over zijn rol.</span><span class="hint-mobile">Klik op een partner om meer te lezen over zijn rol.</span>
+      </t-nl></p>
+
+      <!-- Core Members -->
+      <h3 class="group-title" id="governing"><t-en>Core Members</t-en><t-nl>Kernleden</t-nl></h3>
+      <div class="partners partners-governing">
+        <span class="has-logo">
+          <strong>Departement Omgeving</strong>
+          <img src="images/departement-omgeving.png" alt="Departement Omgeving logo">
+          <small class="extra"><t-en>
+              Departement Omgeving holds primary responsibility for managing the OpenLDES software components within the ecosystem.
+              This includes maintaining, monitoring and updating the technical building blocks on which the ecosystem runs.
+              The department carries out regular maintenance, implements security updates, and resolves technical issues or outages as soon as they occur.
+              In addition, Departement Omgeving oversees the stability and availability of the software, so that users can always rely on dependable and secure applications.
+              The department is responsible for planning and coordinating releases, in which new features, improvements or bug fixes are rolled out in consultation with the community and relevant partners.
+              It also manages version control and documentation.
+              <br><br>
+              <a href="https://omgeving.vlaanderen.be/nl" target="_blank" rel="noopener">learn more about <br> Departement Omgeving</a>
+            </t-en><t-nl>
+              Departement Omgeving draagt de primaire verantwoordelijkheid voor het beheer van de OpenLDES-softwarecomponenten binnen het ecosysteem.
+              Dit omvat het in stand houden, monitoren en actualiseren van de technische bouwstenen waarop het ecosysteem draait.
+              Het departement zorgt voor regelmatige onderhoudswerkzaamheden, het implementeren van beveiligingsupdates en het oplossen van technische problemen of storingen zodra die zich voordoen.
+              Daarnaast houdt Departement Omgeving toezicht op de stabiliteit en beschikbaarheid van de software, zodat gebruikers steeds kunnen rekenen op betrouwbare en veilige toepassingen.
+              Het departement staat ook in voor het plannen en coördineren van releases, waarbij nieuwe functionaliteiten, verbeteringen of bugfixes worden uitgerold in overleg met de community en relevante partners.
+              Ook versiebeheer en documentatie vallen hieronder.
+              <br><br>
+              <a href="https://omgeving.vlaanderen.be/nl" target="_blank" rel="noopener">meer over <br> Departement Omgeving</a>
+          </t-nl></small>
+        </span>
+        <span class="has-logo">
+          <strong>Digitaal Vlaanderen</strong>
+          <img src="images/digitaal-vlaanderen.png" alt="Digitaal Vlaanderen logo">
+          <small class="extra"><t-en>
+              Digitaal Vlaanderen has an advisory function in the area of interoperability, and is involved in the content through its Expertise Centre for Interoperability (ECI).
+              Its tasks include ensuring OpenLDES stays aligned with the OSLO standards and European interoperability frameworks (such as SEMIC), advising on semantic models, data standards and agreement frameworks,
+              supporting the documentation and publication of semantic specifications, raising awareness of interoperability within the Flemish ecosystem, and acting as the point of contact for questions about interoperability and standardisation.
+              <br><br>
+              <a href="https://www.vlaanderen.be/digitaal-vlaanderen" target="_blank" rel="noopener">learn more about <br> Digitaal Vlaanderen</a>
+            </t-en><t-nl>
+              Digitaal Vlaanderen heeft een adviserende functie op het vlak van interoperabiliteit en is inhoudelijk betrokken via het Expertisecentrum Interoperabiliteit (ECI).
+              Taken omvatten het bewaken van de aansluiting van OpenLDES op de OSLO-standaarden en Europese interoperabiliteitskaders (zoals SEMIC), het geven van advies over semantische modellen, datastandaarden en afsprakenkaders,
+              het ondersteunen bij het documenteren en publiceren van semantische specificaties, het bevorderen van bewustwording rond interoperabiliteit binnen het Vlaamse ecosysteem en het optreden als aanspreekpunt voor vragen over interoperabiliteit en standaardisatie.
+              <br><br>
+              <a href="https://www.vlaanderen.be/digitaal-vlaanderen" target="_blank" rel="noopener">meer over <br> Digitaal Vlaanderen</a>
+          </t-nl></small>
+        </span>
+        <span class="has-logo">
+          <strong>imec</strong>
+          <img src="images/imec.png" alt="imec logo">
+          <small class="extra"><t-en>
+              imec takes on the role of innovation and research advisor within the OpenLDES steering group.
+              With its technological expertise, imec drives international specifications and follows trends in data innovation.
+              imec encourages knowledge sharing, contributes ideas on interoperability and scalability, and bridges research, policy and practice to make the OpenLDES ecosystem future-proof.
+              <br><br>
+              <a href="https://www.imec.be/nl" target="_blank" rel="noopener">learn more about imec</a>
+            </t-en><t-nl>
+              imec neemt binnen de OpenLDES-stuurgroep de rol op van innovatie- en onderzoeksadviseur.
+              Met zijn technologische expertise stuurt imec internationale specificaties aan en volgt het trends op rond data-innovatie.
+              imec stimuleert kennisdeling, denkt mee over interoperabiliteit en schaalbaarheid, en slaat een brug tussen onderzoek, beleid en praktijk om het OpenLDES-ecosysteem toekomstgericht te maken.
+              <br><br>
+              <a href="https://www.imec.be/nl" target="_blank" rel="noopener">meer over imec</a>
+          </t-nl></small>
+        </span>
+        <span class="has-logo">
+          <strong>Sirus</strong>
+          <img src="images/sirus.png" alt="Sirus logo">
+          <small class="extra"><t-en>
+              Sirus acts as the technical partner within the OpenLDES ecosystem.
+              This means Sirus is responsible for supporting the technical development and management of the LDES software components.
+              They help design technical architectures, implement new features and optimise existing solutions.
+              Sirus also advises on technology choices and best practices, and works closely with other partners to ensure the quality, security and scalability of the platform.
+              Thanks to its expertise, Sirus also acts as a sounding board for technical questions and innovations, so the ecosystem can keep responding to new technological developments.
+              <br><br>
+              <a href="https://sirus.be/" target="_blank" rel="noopener">learn more about Sirus</a>
+            </t-en><t-nl>
+              Sirus vervult binnen het OpenLDES-ecosysteem de rol van technische partner.
+              Dit houdt in dat Sirus verantwoordelijk is voor het ondersteunen van de technische ontwikkeling en het beheer van de LDES-softwarecomponenten.
+              Sirus draagt bij aan het uitwerken van technische architecturen, het implementeren van nieuwe functionaliteiten en het optimaliseren van bestaande oplossingen.
+              Daarnaast adviseert Sirus over technologische keuzes en best practices en werkt het nauw samen met andere partners om de kwaliteit, veiligheid en schaalbaarheid van het platform te garanderen.
+              Dankzij die expertise fungeert Sirus ook als klankbord bij technische vraagstukken en innovaties, zodat het ecosysteem kan blijven inspelen op nieuwe technologische ontwikkelingen.
+              <br><br>
+              <a href="https://sirus.be/" target="_blank" rel="noopener">meer over Sirus</a>
+          </t-nl></small>
+        </span>
+      </div>
+
+      <!-- Advisory Board -->
+      <h3 class="group-title" id="advisory"><t-en>Advisory Board</t-en><t-nl>Adviesraad</t-nl></h3>
+      <div class="partners partners-advisory">
+        <span class="has-logo">
+          <strong>Agentschap Binnenlands Bestuur</strong>
+          <img src="images/agentschap-binnenlands-bestuur.png" alt="Agentschap Binnenlands Bestuur logo">
+          <small class="extra"><t-en>
+              The Agentschap Binnenlands Bestuur (ABB) takes on a supporting and advisory role within the OpenLDES ecosystem.
+              ABB contributes domain knowledge, technical expertise and policy support.
+              Together with other members, and coordinated by the steering group, ABB helps to set the strategic course of the ecosystem, promote collaboration and share knowledge.
+              <br><br>
+              <a href="https://www.vlaanderen.be/agentschap-binnenlands-bestuur" target="_blank" rel="noopener">learn more about ABB</a>
+            </t-en><t-nl>
+              Het Agentschap Binnenlands Bestuur (ABB) neemt binnen het OpenLDES-ecosysteem een ondersteunende en adviserende rol op zich.
+              ABB levert bijdragen op het vlak van domeinkennis, technische expertise en beleidsmatige ondersteuning.
+              Samen met andere leden en onder coördinatie van de stuurgroep werkt ABB mee aan het strategisch uitzetten van de koers van het ecosysteem, het bevorderen van samenwerking en het delen van kennis.
+              <br><br>
+              <a href="https://www.vlaanderen.be/agentschap-binnenlands-bestuur" target="_blank" rel="noopener">meer over ABB</a>
+          </t-nl></small>
+        </span>
+        <span class="has-logo">
+          <strong>Vlaamse Milieumaatschappij</strong>
+          <img src="images/vlaamse-milieumaatschappij.png" alt="Vlaamse Milieumaatschappij logo">
+          <small class="extra"><t-en>
+              The Vlaamse Milieumaatschappij (VMM) brings expertise and water data to the OpenLDES ecosystem.
+              From within the water data space, VMM integrates water information and supports the development of standards and agreements for the secure, efficient exchange of this data, in line with Flemish and European frameworks.
+              <br><br>
+              <a href="https://vmm.vlaanderen.be/" target="_blank" rel="noopener">learn more about VMM</a>
+            </t-en><t-nl>
+              De Vlaamse Milieumaatschappij (VMM) brengt expertise en waterdata in binnen het OpenLDES-ecosysteem.
+              Vanuit de water dataspace zorgt VMM voor de integratie van waterinformatie en ondersteunt ze de ontwikkeling van standaarden en afspraken voor een veilige en efficiënte uitwisseling van deze data, passend binnen Vlaamse en Europese kaders.
+              <br><br>
+              <a href="https://vmm.vlaanderen.be/" target="_blank" rel="noopener">meer over VMM</a>
+          </t-nl></small>
+        </span>
+        <span class="has-logo">
+          <span class="name"><strong>Agentschap Natuur en Bos</strong></span>
+          <img src="images/agentschap-natuur-en-bos.png" alt="Agentschap Natuur en Bos logo">
+          <small class="extra"><t-en>
+              The Agentschap Natuur en Bos (ANB) contributes to the OpenLDES ecosystem by providing knowledge of nature management and biodiversity.
+              ANB supports the integration and use of nature data within the OpenLDES software components and actively contributes to discussions on semantic standards and interoperability, so that nature data can be exchanged efficiently and securely.
+              <br><br>
+              <a href="https://natuurenbos.be/" target="_blank" rel="noopener">learn more about ANB</a>
+            </t-en><t-nl>
+              Het Agentschap Natuur en Bos (ANB) draagt bij aan het OpenLDES-ecosysteem door kennis over natuurbeheer en biodiversiteit te leveren.
+              ANB ondersteunt de integratie en het gebruik van natuurdata binnen de OpenLDES-softwarecomponenten en denkt actief mee over semantische standaarden en interoperabiliteit, zodat natuurdata efficiënt en veilig kan worden uitgewisseld.
+              <br><br>
+              <a href="https://natuurenbos.be/" target="_blank" rel="noopener">meer over ANB</a>
+          </t-nl></small>
+        </span>
+        <span class="has-logo">
+          <strong>Aquafin</strong>
+          <img src="images/aquafin.png" alt="Aquafin logo">
+          <small class="extra"><t-en>
+              Aquafin plays an important role within the OpenLDES ecosystem by contributing its expertise in wastewater management and water treatment data.
+              The company supports the integration of wastewater data into the data space and actively contributes to the development of technical standards and semantic agreements.
+              <br><br>
+              <a href="https://aquafin.be/nl" target="_blank" rel="noopener">learn more about Aquafin</a>
+            </t-en><t-nl>
+              Aquafin speelt binnen het OpenLDES-ecosysteem een belangrijke rol door zijn expertise op het gebied van afvalwaterbeheer en waterzuiveringsdata in te brengen.
+              Het bedrijf ondersteunt de integratie van afvalwatergegevens in de dataruimte en werkt actief mee aan de ontwikkeling van technische standaarden en semantische afspraken.
+              <br><br>
+              <a href="https://aquafin.be/nl" target="_blank" rel="noopener">meer over Aquafin</a>
+          </t-nl></small>
+        </span>
+        <span class="has-logo">
+          <strong>Movias</strong>
+          <img src="images/movias.png" alt="Movias logo">
+          <small class="extra"><t-en>
+              Movias brings expertise in traffic measurements and mobility data to the OpenLDES ecosystem.
+              It facilitates the integration and opening up of real-time traffic data, which contributes to better mobility policy and innovative solutions.
+              Movias also supports the development of standards so that traffic data can be shared securely and easily, and encourages data-driven collaboration between partners.
+              <br><br>
+              <a href="https://movias.eu/" target="_blank" rel="noopener">learn more about Movias</a>
+            </t-en><t-nl>
+              Movias brengt binnen het OpenLDES-ecosysteem expertise rond verkeersmetingen en mobiliteitsdata in.
+              Movias faciliteert de integratie en ontsluiting van realtime verkeersgegevens, wat bijdraagt aan beter mobiliteitsbeleid en innovatieve oplossingen.
+              Daarnaast ondersteunt Movias de ontwikkeling van standaarden, zodat verkeersdata veilig en eenvoudig gedeeld kan worden en stimuleert het datagedreven samenwerking tussen partners.
+              <br><br>
+              <a href="https://movias.eu/" target="_blank" rel="noopener">meer over Movias</a>
+          </t-nl></small>
+        </span>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- ===================================== FOOTER ===================================== -->
+<footer>
+  <div class="wrap">
+    <span>© OpenLDES</span>
+    <span><t-en>Website made by Sirus</t-en><t-nl>Website gemaakt door Sirus</t-nl></span>
+  </div>
+</footer>
+
+<script>
+  /* =====================================================================
+     OpenLDES website - behaviour
+       1. Cursor light
+       2. Language switch (NL | EN)
+       3. Pages: Home, Partners, Documentation & Code
+       4. Buttons that scroll to a part of the page
+       5. Phones: What & Why tiles open on tap
+       6. Contact form
+       7. Start
+     ===================================================================== */
+
+
+  /* ---------- 1. Cursor light: follows the mouse ---------- */
+  var light = document.querySelector('.cursor-light');
+  document.addEventListener('mousemove', function (e) {
+    light.style.transform = 'translate(' + e.clientX + 'px, ' + e.clientY + 'px)';
+    light.classList.add('on');
+  });
+  document.addEventListener('mouseleave', function () {
+    light.classList.remove('on');
+  });
+
+
+  /* ---------- 2. Language switch (NL | EN) ---------- */
+  function currentLang() {
+    return document.documentElement.getAttribute('data-lang') === 'nl' ? 'nl' : 'en';
+  }
+  function setLang(lang) {
+    document.documentElement.lang = lang;
+    document.documentElement.setAttribute('data-lang', lang);
+    try { localStorage.setItem('openldes-lang', lang); } catch (e) {}   // remember the choice
+    updateLangSwitch();
+    document.title = VIEWS[currentView].title[lang];
+  }
+  function updateLangSwitch() {
+    var lang = currentLang();
+    document.querySelectorAll('[data-lang-set]').forEach(function (b) {
+      var on = b.getAttribute('data-lang-set') === lang;
+      b.classList.toggle('active', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+  }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-lang-set]');
+    if (b) setLang(b.getAttribute('data-lang-set'));
+  });
+
+
+  /* ---------- 3. Pages: Home, Partners, Documentation & Code ---------- */
+  var VIEWS = {
+    home:     { id: 'home-view',     hash: '#/',
+                title: { en: 'OpenLDES', nl: 'OpenLDES' } },
+    partners: { id: 'partners-view', hash: '#/partners',
+                title: { en: 'Partners · OpenLDES', nl: 'Partners · OpenLDES' } },
+    docs:     { id: 'docs-view',     hash: '#/docs',
+                title: { en: 'Documentation & Code · OpenLDES', nl: 'Documentatie & Code · OpenLDES' } },
+    contact:  { id: 'contact-view',  hash: '#/contact',
+                title: { en: 'Contact · OpenLDES', nl: 'Contact · OpenLDES' } }
+  };
+  var currentView = 'home';
+
+  function viewFromHash() {
+    var name = location.hash.replace('#/', '');
+    return VIEWS[name] ? name : 'home';
+  }
+  function show(view) {
+    if (!VIEWS[view]) view = 'home';
+    Object.keys(VIEWS).forEach(function (name) {
+      document.getElementById(VIEWS[name].id).hidden = (name !== view);
+    });
+    currentView = view;
+    document.title = VIEWS[view].title[currentLang()];
+    window.scrollTo(0, 0);
+    // start the banner video of the page that is now visible
+    document.querySelectorAll('.hero-video').forEach(function (v) {
+      if (v.offsetParent) { var p = v.play(); if (p && p.catch) p.catch(function () {}); }
+    });
+  }
+  // links with data-view="..." switch pages
+  document.addEventListener('click', function (e) {
+    var link = e.target.closest('[data-view]');
+    if (!link) return;
+    e.preventDefault();
+    var view = link.getAttribute('data-view');
+    show(view);
+    try { history.pushState({ view: view }, '', VIEWS[view] ? VIEWS[view].hash : '#/'); } catch (err) {}
+  });
+  // browser back / forward buttons
+  window.addEventListener('popstate', function () {
+    show(viewFromHash());
+  });
+
+
+  /* ---------- 4. Buttons with data-target="..." scroll smoothly to that part of the page ---------- */
+  document.addEventListener('click', function (e) {
+    var btn = e.target.closest('[data-target]');
+    if (!btn) return;
+    var target = document.getElementById(btn.getAttribute('data-target'));
+    if (target) target.scrollIntoView({ behavior: 'smooth' });
+  });
+
+
+  /* ---------- 5. Phones: tap a What / Why tile to open or close its text ---------- */
+  var mobileTiles = window.matchMedia('(max-width: 700px) and (orientation: portrait)');
+  function setupTiles() {
+    document.querySelectorAll('#what .card, #why .card').forEach(function (card) {
+      if (mobileTiles.matches) {
+        card.setAttribute('role', 'button');
+        card.setAttribute('tabindex', '0');
+        card.setAttribute('aria-expanded', card.classList.contains('open') ? 'true' : 'false');
+      } else {
+        card.classList.remove('open');
+        card.removeAttribute('role');
+        card.removeAttribute('tabindex');
+        card.removeAttribute('aria-expanded');
+      }
+    });
+  }
+  function toggleTile(card) {
+    if (!mobileTiles.matches) return;
+    var open = card.classList.toggle('open');
+    card.setAttribute('aria-expanded', open ? 'true' : 'false');
+  }
+  document.addEventListener('click', function (e) {
+    var card = e.target.closest('#what .card, #why .card');
+    if (card) toggleTile(card);
+  });
+  document.addEventListener('keydown', function (e) {
+    var card = e.target.closest && e.target.closest('#what .card, #why .card');
+    if (card && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); toggleTile(card); }
+  });
+  if (mobileTiles.addEventListener) mobileTiles.addEventListener('change', setupTiles);
+  else if (mobileTiles.addListener) mobileTiles.addListener(setupTiles);
+
+
+  /* ---------- 6. Contact form ----------
+     CONTACT_ENDPOINT = the web address that receives the form and creates the Jira ticket.
+     Leave it empty ('') until that address exists: the form then shows a "not connected yet" message.
+     Never put a Jira password or API token in this file: anyone can read it. */
+  var CONTACT_ENDPOINT = '';
+
+  var FORM_TEXT = {
+    missing:   { en: 'Please fill in all fields and tick the box.',                     nl: 'Vul alle velden in en vink het vakje aan.' },
+    badEmail:  { en: 'Please enter a valid email address.',                            nl: 'Vul een geldig e-mailadres in.' },
+    sending:   { en: 'Sending…',                                                       nl: 'Bezig met versturen…' },
+    sent:      { en: 'Thank you! Your question has been sent. We will reply by email.', nl: 'Bedankt! Je vraag is verstuurd. We antwoorden per e-mail.' },
+    failed:    { en: 'Something went wrong while sending. Please try again later.',     nl: 'Er ging iets mis bij het versturen. Probeer het later opnieuw.' },
+    notLinked: { en: 'This form is not connected yet, so nothing was sent.',            nl: 'Dit formulier is nog niet gekoppeld, dus er werd niets verstuurd.' },
+    onlyPng:   { en: 'Only .png files can be added.',                                    nl: 'Je kan enkel .png-bestanden toevoegen.' },
+    tooBig:    { en: 'Each screenshot can be at most 10 MB.',                            nl: 'Elke screenshot mag maximaal 10 MB zijn.' },
+    tooMany:   { en: 'You can add up to 5 screenshots.',                                 nl: 'Je kan maximaal 5 screenshots toevoegen.' },
+    remove:    { en: 'Remove',                                                           nl: 'Verwijderen' }
+  };
+  var contactForm = document.getElementById('contact-form');
+  var formStatus = document.getElementById('form-status');
+
+  function setStatus(key, kind) {
+    formStatus.textContent = key ? FORM_TEXT[key][currentLang()] : '';
+    formStatus.className = 'form-status full' + (kind ? ' ' + kind : '');
+  }
+
+  // Screenshots (optional): only .png, at most 5 files of 10 MB each
+  var MAX_FILES = 5, MAX_FILE_SIZE = 10 * 1024 * 1024;
+  var screenshots = [];
+  var fileInput = document.getElementById('cf-files');
+  var dropZone = document.getElementById('cf-drop');
+  var fileList = document.getElementById('cf-file-list');
+
+  function addFiles(files) {
+    for (var i = 0; i < files.length; i++) {
+      var file = files[i];
+      var isPng = file.type === 'image/png' || /\.png$/i.test(file.name);
+      if (!isPng) { setStatus('onlyPng', 'error'); continue; }
+      if (file.size > MAX_FILE_SIZE) { setStatus('tooBig', 'error'); continue; }
+      if (screenshots.length >= MAX_FILES) { setStatus('tooMany', 'error'); break; }
+      screenshots.push(file);
+    }
+    fileInput.value = '';   // so the same file can be chosen again after removing it
+    showFiles();
+  }
+  function showFiles() {
+    fileList.innerHTML = '';
+    screenshots.forEach(function (file, index) {
+      var li = document.createElement('li');
+      var name = document.createElement('span');
+      name.className = 'file-name';
+      name.textContent = file.name + ' (' + Math.max(1, Math.round(file.size / 1024)) + ' KB)';
+      var del = document.createElement('button');
+      del.type = 'button';
+      del.textContent = '×';
+      del.setAttribute('aria-label', FORM_TEXT.remove[currentLang()] + ' ' + file.name);
+      del.addEventListener('click', function () { screenshots.splice(index, 1); showFiles(); });
+      li.appendChild(name);
+      li.appendChild(del);
+      fileList.appendChild(li);
+    });
+  }
+  fileInput.addEventListener('change', function () { addFiles(fileInput.files); });
+  // drag and drop onto the upload area
+  ['dragenter', 'dragover'].forEach(function (type) {
+    dropZone.addEventListener(type, function (e) { e.preventDefault(); dropZone.classList.add('dragging'); });
+  });
+  ['dragleave', 'drop'].forEach(function (type) {
+    dropZone.addEventListener(type, function (e) { e.preventDefault(); dropZone.classList.remove('dragging'); });
+  });
+  dropZone.addEventListener('drop', function (e) { addFiles(e.dataTransfer.files); });
+
+  contactForm.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var f = contactForm.elements;
+    var data = {
+      firstName:    f.firstName.value.trim(),
+      lastName:     f.lastName.value.trim(),
+      organisation: f.organisation.value.trim(),
+      email:        f.email.value.trim(),
+      question:     f.question.value.trim(),
+      language:     currentLang()
+    };
+    // spam robots fill in the hidden field: pretend it worked and send nothing
+    if (f.website.value) { contactForm.reset(); screenshots = []; showFiles(); setStatus('sent', 'ok'); return; }
+    if (!data.firstName || !data.lastName || !data.organisation || !data.email || !data.question || !f.consent.checked) {
+      setStatus('missing', 'error'); return;
+    }
+    if (!f.email.checkValidity()) { setStatus('badEmail', 'error'); return; }
+    if (!CONTACT_ENDPOINT) { setStatus('notLinked', 'error'); return; }
+
+    var button = contactForm.querySelector('.send');
+    button.disabled = true;
+    setStatus('sending');
+    // the details + screenshots are sent together as "multipart/form-data"
+    var body = new FormData();
+    Object.keys(data).forEach(function (key) { body.append(key, data[key]); });
+    screenshots.forEach(function (file) { body.append('screenshots', file, file.name); });
+    fetch(CONTACT_ENDPOINT, {
+      method: 'POST',
+      body: body
+    }).then(function (r) {
+      if (!r.ok) throw new Error(r.status);
+      contactForm.reset();
+      screenshots = [];
+      showFiles();
+      setStatus('sent', 'ok');
+    }).catch(function () {
+      setStatus('failed', 'error');
+    }).then(function () {
+      button.disabled = false;
+    });
+  });
+
+
+  /* ---------- 7. Start ---------- */
+  updateLangSwitch();
+  setupTiles();
+  show(viewFromHash());
+</script>
+</body>
+</html>
